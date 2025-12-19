@@ -1,0 +1,21 @@
+{
+  "name": "valencia-rp",
+  "version": "1.0.0",
+  "description": "Panel de control Valencia RP",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "dotenv": "^17.2.3",
+    "ejs": "^3.1.10",
+    "express": "^5.2.1",
+    "express-session": "^1.18.2",
+    "mysql2": "^3.15.3",
+    "passport": "^0.7.0",
+    "passport-discord": "^0.1.4"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
