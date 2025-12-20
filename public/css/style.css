@@ -266,7 +266,6 @@ body {
   border-color: var(--primary);
 }
 
-/* Profile Card */
 .profile-card .card-header {
   display: flex;
   align-items: center;
@@ -333,7 +332,6 @@ body {
   word-break: break-word;
 }
 
-/* Money Cards */
 .money-card {
   text-align: center;
 }
@@ -369,7 +367,6 @@ body {
   font-size: 14px;
 }
 
-/* Legal Card */
 .legal-card h3 {
   margin-bottom: 20px;
   color: var(--text-light);
@@ -437,7 +434,6 @@ body {
   margin-top: 4px;
 }
 
-/* ===== SECCIONES ===== */
 .section {
   margin-top: 40px;
 }
@@ -465,7 +461,6 @@ body {
   }
 }
 
-/* ===== SANCIONES SECTION ===== */
 .sanciones-summary {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
@@ -592,7 +587,6 @@ body {
   word-break: break-word;
 }
 
-/* ===== INVENTARIO ===== */
 .inventory-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
@@ -633,7 +627,6 @@ body {
   flex-shrink: 0;
 }
 
-/* ===== DOCUMENTS ===== */
 .documents-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
@@ -675,7 +668,6 @@ body {
   font-style: italic;
 }
 
-/* ===== EMPTY STATE ===== */
 .empty-state, .empty-message {
   text-align: center;
   padding: 40px;
@@ -683,7 +675,6 @@ body {
   font-size: 16px;
 }
 
-/* ===== MOBILE MENU TOGGLE ===== */
 .mobile-menu-toggle {
   display: none;
   position: fixed;
@@ -706,7 +697,7 @@ body {
   transform: scale(0.95);
 }
 
-/* ===== RESPONSIVE TABLET ===== */
+/* ===== RESPONSIVE ===== */
 @media (max-width: 1024px) {
   .sidebar {
     width: 240px;
@@ -725,9 +716,7 @@ body {
   }
 }
 
-/* ===== RESPONSIVE MOBILE ===== */
 @media (max-width: 768px) {
-  /* Sidebar oculto por defecto en móvil */
   .sidebar {
     transform: translateX(-100%);
     width: 280px;
@@ -737,7 +726,6 @@ body {
     transform: translateX(0);
   }
 
-  /* Overlay cuando el menú está abierto */
   .sidebar.mobile-open::before {
     content: '';
     position: fixed;
@@ -784,7 +772,6 @@ body {
     padding: 20px;
   }
 
-  /* Profile card responsive */
   .profile-card .card-header {
     flex-direction: column;
     text-align: center;
@@ -800,7 +787,6 @@ body {
     font-size: 18px;
   }
 
-  /* Money cards más compactos */
   .money-card h3 {
     font-size: 28px;
   }
@@ -810,7 +796,6 @@ body {
     height: 50px;
   }
 
-  /* Secciones */
   .section h2 {
     font-size: 22px;
   }
@@ -823,7 +808,6 @@ body {
     font-size: 32px;
   }
 
-  /* Warns más compactos */
   .warns-list {
     padding: 16px;
   }
@@ -832,24 +816,20 @@ body {
     padding: 12px;
   }
 
-  /* Inventario */
   .inventory-grid {
     grid-template-columns: 1fr;
   }
 
-  /* Documentos */
   .documents-grid {
     grid-template-columns: 1fr;
   }
 
-  /* Mostrar botón de menú móvil */
   .mobile-menu-toggle {
     display: flex;
     align-items: center;
     justify-content: center;
   }
 
-  /* Login page mobile */
   .login-card {
     padding: 30px 20px;
   }
@@ -869,7 +849,6 @@ body {
   }
 }
 
-/* ===== RESPONSIVE SMALL MOBILE ===== */
 @media (max-width: 480px) {
   .main-content {
     padding: 15px 10px;
@@ -934,7 +913,6 @@ body {
   }
 }
 
-/* ===== LANDSCAPE MOBILE ===== */
 @media (max-width: 768px) and (orientation: landscape) {
   .sidebar {
     width: 200px;
