@@ -40,19 +40,25 @@ async function createDatabasePool() {
   }
 }
 
+// ===== TRUST PROXY (IMPORTANTE PARA RENDER) =====
+app.set('trust proxy', 1);
+
 // ===== MIDDLEWARE =====
 app.set('view engine', 'ejs');
 app.use(express.static('public'));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
+// ===== CONFIGURACIÓN DE SESIÓN (CRÍTICO) =====
 app.use(session({
   secret: process.env.SESSION_SECRET || 'tu_secreto_super_seguro',
   resave: false,
   saveUninitialized: false,
   cookie: {
     maxAge: 24 * 60 * 60 * 1000, // 24 horas
-    secure: process.env.NODE_ENV === 'production'
+    secure: process.env.NODE_ENV === 'production', // HTTPS en producción
+    httpOnly: true,
+    sameSite: 'lax' // Importante para OAuth
   }
 }));
 
@@ -65,8 +71,14 @@ passport.use(new DiscordStrategy({
   clientSecret: process.env.DISCORD_CLIENT_SECRET,
   callbackURL: process.env.DISCORD_CALLBACK_URL,
   scope: ['identify', 'email']
-}, (accessToken, refreshToken, profile, done) => {
-  return done(null, profile);
+}, async (accessToken, refreshToken, profile, done) => {
+  try {
+    console.log(`✅ Usuario autenticado: ${profile.username}#${profile.discriminator}`);
+    return done(null, profile);
+  } catch (error) {
+    console.error('❌ Error en autenticación:', error);
+    return done(error, null);
+  }
 }));
 
 passport.serializeUser((user, done) => {
@@ -82,10 +94,11 @@ function isAuthenticated(req, res, next) {
   if (req.isAuthenticated()) {
     return next();
   }
+  console.log('❌ Usuario no autenticado, redirigiendo al login');
   res.redirect('/');
 }
 
-// ===== RUTA KEEP-ALIVE (IMPORTANTE) =====
+// ===== RUTA KEEP-ALIVE =====
 app.get('/ping', (req, res) => {
   res.status(200).json({ 
     status: 'alive', 
@@ -97,26 +110,43 @@ app.get('/ping', (req, res) => {
 // ===== RUTAS DE AUTENTICACIÓN =====
 app.get('/', (req, res) => {
   if (req.isAuthenticated()) {
+    console.log('✅ Usuario ya autenticado, redirigiendo al panel');
     return res.redirect('/panel');
   }
   res.render('login');
 });
 
-app.get('/auth/discord', passport.authenticate('discord'));
+app.get('/auth/discord', (req, res, next) => {
+  console.log('🔐 Iniciando autenticación con Discord...');
+  passport.authenticate('discord')(req, res, next);
+});
 
 app.get('/auth/discord/callback',
-  passport.authenticate('discord', { failureRedirect: '/' }),
+  passport.authenticate('discord', { 
+    failureRedirect: '/',
+    failureMessage: true
+  }),
   (req, res) => {
+    console.log('✅ Callback exitoso, redirigiendo al panel');
+    console.log('Usuario en sesión:', req.user.username);
     res.redirect('/panel');
   }
 );
 
 app.get('/auth/logout', (req, res) => {
+  const username = req.user ? req.user.username : 'Desconocido';
   req.logout((err) => {
     if (err) {
-      console.error('Error al cerrar sesión:', err);
+      console.error('❌ Error al cerrar sesión:', err);
     }
-    res.redirect('/');
+    console.log(`👋 Usuario ${username} ha cerrado sesión`);
+    req.session.destroy((err) => {
+      if (err) {
+        console.error('❌ Error al destruir sesión:', err);
+      }
+      res.clearCookie('connect.sid');
+      res.redirect('/');
+    });
   });
 });
 
@@ -124,6 +154,7 @@ app.get('/auth/logout', (req, res) => {
 app.get('/panel', isAuthenticated, async (req, res) => {
   try {
     const discordId = req.user.id;
+    console.log(`📊 Cargando panel para: ${req.user.username} (${discordId})`);
 
     // Consultas a la base de datos
     const [dniResults] = await pool.query(
@@ -178,6 +209,7 @@ app.get('/panel', isAuthenticated, async (req, res) => {
       warns: warnsResults || []
     };
 
+    console.log(`✅ Panel cargado exitosamente para ${req.user.username}`);
     res.render('panel', { 
       user: req.user,
       data: data
@@ -204,8 +236,9 @@ async function startServer() {
     app.listen(PORT, '0.0.0.0', () => {
       console.log(`🚀 Servidor corriendo en puerto ${PORT}`);
       console.log(`🌐 URL: ${process.env.DISCORD_CALLBACK_URL.replace('/auth/discord/callback', '')}`);
+      console.log(`🔐 Discord OAuth configurado`);
       
-      // ⭐ INICIAR SISTEMA KEEP-ALIVE ⭐
+      // Iniciar sistema keep-alive
       if (process.env.NODE_ENV === 'production') {
         console.log('🔥 Iniciando sistema Keep-Alive...');
         startKeepAlive();
