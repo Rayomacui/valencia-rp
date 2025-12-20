@@ -9,7 +9,7 @@
 <body>
   <div class="dashboard">
     <!-- Sidebar -->
-    <aside class="sidebar">
+    <aside class="sidebar" id="sidebar">
       <div class="sidebar-header">
         <img src="https://i.imgur.com/8mYrJCZ.png" alt="Logo" class="logo">
         <h2>Valencia RP</h2>
@@ -47,10 +47,15 @@
           <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
             <path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z"/>
           </svg>
-          Cerrar Sesión
+          <span>Cerrar Sesión</span>
         </a>
       </div>
     </aside>
+
+    <!-- Botón Menú Móvil -->
+    <button class="mobile-menu-toggle" id="menuToggle" onclick="toggleMobileMenu()">
+      ☰
+    </button>
 
     <!-- Main Content -->
     <main class="main-content">
@@ -162,7 +167,7 @@
         </div>
       </div>
 
-      <!-- SECCIÓN SANCIONES (NUEVA) -->
+      <!-- SECCIÓN SANCIONES -->
       <section id="sanciones-section" class="section content-section" style="display: none;">
         <h2>⚠️ Mis Sanciones y Warns</h2>
         
@@ -271,6 +276,34 @@
   </div>
 
   <script>
+    // Toggle menú móvil
+    function toggleMobileMenu() {
+      const sidebar = document.getElementById('sidebar');
+      const menuBtn = document.getElementById('menuToggle');
+      
+      sidebar.classList.toggle('mobile-open');
+      
+      // Cambiar icono del botón
+      if (sidebar.classList.contains('mobile-open')) {
+        menuBtn.textContent = '✕';
+      } else {
+        menuBtn.textContent = '☰';
+      }
+    }
+
+    // Cerrar menú al hacer click fuera (móvil)
+    document.addEventListener('click', function(event) {
+      const sidebar = document.getElementById('sidebar');
+      const menuBtn = document.getElementById('menuToggle');
+      
+      if (window.innerWidth <= 768 && 
+          sidebar.classList.contains('mobile-open') && 
+          !sidebar.contains(event.target) && 
+          !menuBtn.contains(event.target)) {
+        toggleMobileMenu();
+      }
+    });
+
     function showSection(sectionName) {
       // Ocultar todas las secciones
       document.querySelectorAll('.content-section').forEach(section => {
@@ -290,6 +323,14 @@
       
       // Actualizar el hash de la URL
       window.location.hash = sectionName;
+
+      // Cerrar menú en móvil después de seleccionar
+      if (window.innerWidth <= 768) {
+        const sidebar = document.getElementById('sidebar');
+        if (sidebar.classList.contains('mobile-open')) {
+          toggleMobileMenu();
+        }
+      }
     }
     
     // Cargar sección según hash al cargar la página
